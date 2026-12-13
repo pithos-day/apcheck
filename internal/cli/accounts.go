@@ -24,7 +24,7 @@ func newAccountsCommand(opts *globalOptions) *cobra.Command {
 			ctx := cmd.Context()
 			c, err := e.client(ctx)
 			if err != nil {
-				return err
+				return classify(err)
 			}
 			uid, err := c.AccountUID(ctx)
 			if err != nil {

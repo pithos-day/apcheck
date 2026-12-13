@@ -2,14 +2,12 @@ package cli
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"time"
 
 	"github.com/spf13/cobra"
 
-	"github.com/pithos-day/apcheck/internal/hoyolab"
 	"github.com/pithos-day/apcheck/internal/render"
 	"github.com/pithos-day/apcheck/internal/tracker"
 )
@@ -27,14 +25,8 @@ func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, fo
 		Games:  specs,
 		Force:  force,
 		// キャッシュや status --json に秒未満の端数を残さない。
-		Now: time.Now().Truncate(time.Second),
-		NewClient: func(ctx context.Context) (*hoyolab.Client, error) {
-			c, err := e.client(ctx)
-			if errors.Is(err, errNotLoggedIn) {
-				return nil, tracker.ErrNotLoggedIn
-			}
-			return c, err
-		},
+		Now:       time.Now().Truncate(time.Second),
+		NewClient: e.client,
 	}
 	if o.verbose {
 		opts.Logf = func(format string, args ...any) { fmt.Fprintf(stderr, "apcheck: "+format+"\n", args...) }
