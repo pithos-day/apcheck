@@ -1,6 +1,6 @@
 module github.com/pithos-day/apcheck
 
-go 1.27.4
+go 1.26.0
 
 require (
 	github.com/gofrs/flock v0.13.2

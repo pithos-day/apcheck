@@ -6,7 +6,7 @@ HoYoverse のゲーム（原神・崩壊：スターレイル・ゼンレスゾ�
 
 ## インストール
 
-必要なもの: Go 1.27 以上。通知を使うなら `notify-send`。
+必要なもの: Go 1.26 以上。通知を使うなら `notify-send`。
 
 ```sh
 go install github.com/pithos-day/apcheck@latest
