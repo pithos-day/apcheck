@@ -121,3 +121,9 @@ func TestLoadReplacesNotifyBefore(t *testing.T) {
 		t.Errorf("before = %v, want [10m] (not merged with defaults)", got)
 	}
 }
+
+func TestKnownGames(t *testing.T) {
+	if got, want := knownGames(), "gi, hsr or zzz"; got != want {
+		t.Errorf("knownGames() = %q, want %q", got, want)
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/pelletier/go-toml/v2"
@@ -130,7 +131,7 @@ func (c Config) validate() error {
 	}
 	for k := range c.Games {
 		if _, ok := game.ByKey(k); !ok {
-			return fmt.Errorf("games.%s: unknown game (want gi, hsr or zzz)", k)
+			return fmt.Errorf("games.%s: unknown game (want %s)", k, knownGames())
 		}
 	}
 	for _, b := range c.Notify.Before {
@@ -139,6 +140,16 @@ func (c Config) validate() error {
 		}
 	}
 	return nil
+}
+
+// knownGames は対応しているゲームの Key を "gi, hsr or zzz" の形で返す。エラーメッセージに使う。
+func knownGames() string {
+	var keys []string
+	for _, s := range game.All() {
+		keys = append(keys, s.Key)
+	}
+	last := len(keys) - 1
+	return strings.Join(keys[:last], ", ") + " or " + keys[last]
 }
 
 // BeforeDurations は notify.before を time.Duration に直す。
@@ -157,7 +168,7 @@ func (c Config) Enabled(only []string) ([]game.Spec, error) {
 		for _, k := range only {
 			s, ok := game.ByKey(k)
 			if !ok {
-				return nil, fmt.Errorf("unknown game %q (want gi, hsr or zzz)", k)
+				return nil, fmt.Errorf("unknown game %q (want %s)", k, knownGames())
 			}
 			specs = append(specs, s)
 		}
