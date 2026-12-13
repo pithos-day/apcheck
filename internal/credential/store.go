@@ -105,16 +105,11 @@ func (KeyringStore) Load(ctx context.Context) (string, error) {
 }
 
 func (KeyringStore) Save(ctx context.Context, cookie string) error {
-	_, err := withTimeout(ctx, func() (string, error) {
-		return "", keyring.Set(keyringService, keyringUser, cookie)
-	})
-	return err
+	return withTimeoutErr(ctx, func() error { return keyring.Set(keyringService, keyringUser, cookie) })
 }
 
 func (KeyringStore) Delete(ctx context.Context) error {
-	_, err := withTimeout(ctx, func() (string, error) {
-		return "", keyring.Delete(keyringService, keyringUser)
-	})
+	err := withTimeoutErr(ctx, func() error { return keyring.Delete(keyringService, keyringUser) })
 	if errors.Is(err, keyring.ErrNotFound) {
 		return nil
 	}
@@ -123,24 +118,31 @@ func (KeyringStore) Delete(ctx context.Context) error {
 
 // withTimeout は f を keyringTimeout で打ち切る。go-keyring は context を受け取らないため、
 // タイムアウトした場合 f の goroutine は D-Bus の応答まで残るが、短命な CLI なので許容する。
-func withTimeout(ctx context.Context, f func() (string, error)) (string, error) {
+func withTimeout[T any](ctx context.Context, f func() (T, error)) (T, error) {
 	ctx, cancel := context.WithTimeout(ctx, keyringTimeout)
 	defer cancel()
 	type result struct {
-		s   string
+		v   T
 		err error
 	}
 	ch := make(chan result, 1)
 	go func() {
-		s, err := f()
-		ch <- result{s, err}
+		v, err := f()
+		ch <- result{v, err}
 	}()
 	select {
 	case r := <-ch:
-		return r.s, r.err
+		return r.v, r.err
 	case <-ctx.Done():
-		return "", fmt.Errorf("keyring: %w", ctx.Err())
+		var zero T
+		return zero, fmt.Errorf("keyring: %w", ctx.Err())
 	}
+}
+
+// withTimeoutErr は値を返さない f を withTimeout で打ち切る。
+func withTimeoutErr(ctx context.Context, f func() error) error {
+	_, err := withTimeout(ctx, func() (struct{}, error) { return struct{}{}, f() })
+	return err
 }
 
 // Load は環境変数、ファイル、keyring の順に Cookie を探す。
