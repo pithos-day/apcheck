@@ -1,0 +1,45 @@
+# Waybar との連携
+
+Waybar の custom モジュールで apcheck を使う設定。
+
+## モジュールの設定
+
+```jsonc
+"custom/stamina": {
+    "exec": "apcheck waybar",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 8,
+    "on-click": "apcheck refresh --signal 8"
+}
+```
+
+- `interval` ごとに `apcheck waybar` が起動する。HoYoLAB への問い合わせは `refresh_interval` ごとなので、60 秒でも API を叩きすぎない
+- `apcheck waybar` は設定の誤りや未ログインでも終了コード 0 で JSON を出すので、モジュールが消えない。原因はツールチップに出る
+- マルチモニターでバーが複数あっても、問い合わせと通知はそれぞれ 1 回だけ
+
+## class とスタイル
+
+出力の `class` には次の値が入る。`percentage` には一番満タンに近いゲームの割合が入る。
+
+| class | 条件 |
+|---|---|
+| `full` | いずれかのゲームが満タン |
+| `near-full` | いずれかのゲームが `near_full_ratio` 以上（`full` のときは付かない） |
+| `stale` | 取得に失敗し、前回の値を表示している |
+| `auth-error` | Cookie が無い、または期限切れ |
+| `error` | 表示できる値が無い、または設定の誤り |
+
+```css
+#custom-stamina.near-full { color: #f9e2af; }
+#custom-stamina.full      { color: #f38ba8; }
+#custom-stamina.stale     { opacity: 0.6; }
+```
+
+## 表示をすぐに更新する
+
+`apcheck refresh --signal N` は取得のあとで、自分のユーザーの waybar に SIGRTMIN+N を送る（`pkill -RTMIN+N waybar` 相当）。モジュールの `"signal"` と同じ N を渡すと、Waybar はすぐに `apcheck waybar` を実行し直す。
+
+- 取得に失敗しても送るので、失敗の表示にすぐ切り替わる
+- glibc と musl で SIGRTMIN の値が違うため、waybar のバイナリから判断する
+- N は 1〜29
