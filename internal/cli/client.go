@@ -54,7 +54,7 @@ func classify(err error) error {
 		return &codedError{code: exitAuth, err: err}
 	}
 	if hoyolab.IsAuthError(err) {
-		return &codedError{code: exitAuth, err: fmt.Errorf("%w (cookie may have expired; run `apcheck login`)", err)}
+		return &codedError{code: exitAuth, err: fmt.Errorf("%w (%s)", err, tracker.ExpiredCookieHint)}
 	}
 	return err
 }

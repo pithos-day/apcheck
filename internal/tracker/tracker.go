@@ -28,6 +28,9 @@ const (
 // ErrNotLoggedIn は NewClient が Cookie を見つけられなかったときに返す。
 var ErrNotLoggedIn = errors.New("not logged in (run `apcheck login`)")
 
+// ExpiredCookieHint は HoYoLAB の認証エラーのメッセージに付け足す、再ログインの案内。
+const ExpiredCookieHint = "cookie may have expired; run `apcheck login`"
+
 // Options は Update の入力。
 type Options struct {
 	Paths  config.Paths
@@ -168,7 +171,7 @@ func fetch(ctx context.Context, o Options, c *cache.Cache, logf func(string, ...
 	if err != nil {
 		c.LastError = err.Error()
 		if hoyolab.IsAuthError(err) {
-			c.LastError += " (cookie may have expired; run `apcheck login`)"
+			c.LastError += " (" + ExpiredCookieHint + ")"
 		}
 		c.AuthError = errors.Is(err, ErrNotLoggedIn) || hoyolab.IsAuthError(err)
 		logf("fetch: %v", err)
