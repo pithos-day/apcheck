@@ -12,7 +12,8 @@ text = "{{range .Games}}{{.Icon}} {{.Current}} {{end}}"
 tooltip = """{{range .Games}}{{.Icon}} {{.Current}}/{{.Max}}
 完全回復まで: {{.FullIn}}
 {{end}}
-最終取得: {{.FetchedAt}}{{if .Stale}}（取得に失敗）{{end}}"""
+最終取得: {{.FetchedAt}}{{if .Stale}}
+取得に失敗: {{.Error}}{{end}}"""
 
 [notify]
 enabled = false
