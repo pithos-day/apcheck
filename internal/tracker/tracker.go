@@ -102,7 +102,7 @@ func Update(ctx context.Context, o Options) Snapshot {
 	fetched := false
 	if reason, ok := shouldFetch(o, &c); ok {
 		logf("fetch: %s", reason)
-		fetch(ctx, o, &c, logf)
+		fetchAndRecord(ctx, o, &c, logf)
 		fetched = true
 	} else {
 		logf("fetch: skipped (%s)", reason)
@@ -111,7 +111,7 @@ func Update(ctx context.Context, o Options) Snapshot {
 	s := snapshot(o, &c, fetched)
 	if !fetched && shouldConfirm(o, &c, s) {
 		logf("fetch: confirming before notification")
-		fetch(ctx, o, &c, logf)
+		fetchAndRecord(ctx, o, &c, logf)
 		s = snapshot(o, &c, true)
 	}
 	if o.AfterUpdate != nil {
@@ -163,8 +163,8 @@ func inBackoff(o Options, c *cache.Cache) bool {
 	return o.Now.Sub(c.LastAttempt) < wait
 }
 
-// fetch は API から取得してキャッシュを更新する。失敗はキャッシュの LastError に記録する。
-func fetch(ctx context.Context, o Options, c *cache.Cache, logf func(string, ...any)) {
+// fetchAndRecord は fetchInto で取得し、試みた時刻と結果（失敗なら LastError）をキャッシュに記録する。
+func fetchAndRecord(ctx context.Context, o Options, c *cache.Cache, logf func(string, ...any)) {
 	c.LastAttempt = o.Now
 	err := fetchInto(ctx, o, c, logf)
 	c.LastError, c.AuthError = "", false
@@ -178,6 +178,7 @@ func fetch(ctx context.Context, o Options, c *cache.Cache, logf func(string, ...
 	}
 }
 
+// fetchInto は API から取得し、ロールとスタミナをキャッシュに書き込む。
 func fetchInto(ctx context.Context, o Options, c *cache.Cache, logf func(string, ...any)) error {
 	client, err := o.NewClient(ctx)
 	if err != nil {
