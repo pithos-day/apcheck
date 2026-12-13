@@ -14,9 +14,10 @@ Waybar の custom モジュールで apcheck を使う設定。
 }
 ```
 
+- 表示は `--text` / `--tooltip` で設定ファイルのテンプレートを上書きできる。書き方は [config.md](config.md#テンプレートで使える値) を参照。例: `"exec": "apcheck waybar --text '{{range .Games}}{{.Icon}}{{.Current}} {{end}}'"`
 - Waybar の PATH に apcheck が無いとき（`go install` の既定の配置先 `~/go/bin` を PATH に入れていないときなど）は、`exec` を絶対パスで書く
 - `interval` ごとに `apcheck waybar` が起動する。HoYoLAB への問い合わせは `refresh_interval` ごとなので、60 秒でも API を叩きすぎない
-- `apcheck waybar` は設定の誤りや未ログインでも終了コード 0 で JSON を出すので、モジュールが消えない。原因はツールチップに出る
+- `apcheck waybar` は設定やフラグの誤り、未ログインでも終了コード 0 で JSON を出すので、モジュールが消えない。原因はツールチップに出る
 - マルチモニターでバーが複数あっても、問い合わせと通知はそれぞれ 1 回だけ
 
 ## class とスタイル

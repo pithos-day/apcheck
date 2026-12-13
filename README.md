@@ -25,7 +25,7 @@ apcheck <コマンド> [オプション]
 | `accounts [--json]` | アカウントに紐づいたゲームのロールを一覧する |
 | `status [--json] [--refresh]` | スタミナを表で表示する |
 | `refresh [--signal N]` | キャッシュを無視して取得する。`--signal` で Waybar に SIGRTMIN+N を送る |
-| `waybar` | Waybar 用の JSON を 1 行出力する。エラーでも終了コード 0。詳しくは [docs/waybar.md](docs/waybar.md#モジュールの設定) |
+| `waybar [--text T] [--tooltip T]` | Waybar 用の JSON を 1 行出力する。エラーでも終了コード 0。詳しくは [docs/waybar.md](docs/waybar.md#モジュールの設定) |
 | `notify [--test]` | 満タンが近ければデスクトップ通知を送る。詳しくは [docs/config.md](docs/config.md#通知) |
 | `config init [--force]` / `config path` | 設定ファイルの雛形を作る / ファイルの場所を表示する |
 | `completion <shell>` / `version` | 補完スクリプトを出力する / バージョンを表示する |

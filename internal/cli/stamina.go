@@ -62,14 +62,18 @@ func snapshotError(s tracker.Snapshot, stderr io.Writer) error {
 }
 
 func newWaybarCommand(opts *globalOptions) *cobra.Command {
-	return &cobra.Command{
+	var text, tooltip string
+	cmd := &cobra.Command{
 		Use:   "waybar",
 		Short: "Waybar の custom モジュール用の JSON を 1 行出力する",
 		Long: `Waybar の custom モジュール用の JSON を 1 行出力する。
 
 Waybar に表示を消されないよう、エラーでも終了コード 0 で JSON を出す。
 キャッシュが refresh_interval より新しければ HoYoLAB には問い合わせない。
-notify.enabled = true なら、満タンが近いときにデスクトップ通知も送る。`,
+notify.enabled = true なら、満タンが近いときにデスクトップ通知も送る。
+
+--text と --tooltip は設定ファイルの waybar.text / waybar.tooltip より優先する。
+表示の調整を Waybar の設定の exec だけで済ませたいときに使う。`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			w := cmd.OutOrStdout()
@@ -86,9 +90,22 @@ notify.enabled = true なら、満タンが近いときにデスクトップ通�
 				return render.WriteWaybar(w, render.WaybarError("config error", err.Error()))
 			}
 			tmpl := render.WaybarTemplates{Text: e.cfg.Waybar.Text, Tooltip: e.cfg.Waybar.Tooltip}
+			if cmd.Flags().Changed("text") {
+				tmpl.Text = text
+			}
+			if cmd.Flags().Changed("tooltip") {
+				tmpl.Tooltip = tooltip
+			}
 			return render.WriteWaybar(w, render.Waybar(s, tmpl, e.cfg.NearFullRatio))
 		},
 	}
+	cmd.Flags().StringVar(&text, "text", "", "バーに出す文字列のテンプレート（waybar.text を上書きする）")
+	cmd.Flags().StringVar(&tooltip, "tooltip", "", "ツールチップのテンプレート（waybar.tooltip を上書きする）")
+	// exec の引数の誤りでもモジュールが消えないよう、フラグの誤りも JSON で出して終了コード 0 にする。
+	cmd.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
+		return render.WriteWaybar(c.OutOrStdout(), render.WaybarError("usage error", err.Error()))
+	})
+	return cmd
 }
 
 func newStatusCommand(opts *globalOptions) *cobra.Command {

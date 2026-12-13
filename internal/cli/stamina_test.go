@@ -61,6 +61,12 @@ func TestWaybarAlwaysOutputsJSON(t *testing.T) {
 			t.Errorf("got %+v", v)
 		}
 	})
+	t.Run("unknown flag", func(t *testing.T) {
+		isolate(t)
+		if v := runWaybar(t, "--nosuch"); !hasClass(v, "error") || !strings.Contains(v.Tooltip, "nosuch") {
+			t.Errorf("got %+v", v)
+		}
+	})
 	t.Run("unknown game", func(t *testing.T) {
 		isolate(t)
 		if v := runWaybar(t, "--game", "hi3"); !hasClass(v, "error") {
@@ -189,5 +195,20 @@ func TestRefreshSignalRange(t *testing.T) {
 	isolate(t)
 	if code, _, _ := run(t, "refresh", "--signal", "99"); code != exitUsage {
 		t.Errorf("code = %d, want %d", code, exitUsage)
+	}
+}
+
+func TestWaybarTemplateFlags(t *testing.T) {
+	isolate(t)
+	newFakeHoyolab(t)
+	t.Setenv("APCHECK_COOKIE", fakeCookie)
+
+	v := runWaybar(t, "--game", "hsr,zzz", "--text", "{{range .Games}}{{.Key}}={{.Current}} {{end}}", "--tooltip", "")
+	if v.Text != "hsr=250 zzz=240" {
+		t.Errorf("Text = %q", v.Text)
+	}
+	// 空文字を渡しても、設定ファイルの値に戻らず空になる。
+	if v.Tooltip != "" {
+		t.Errorf("Tooltip = %q, want empty", v.Tooltip)
 	}
 }
