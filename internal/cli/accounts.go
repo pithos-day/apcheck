@@ -24,15 +24,15 @@ func newAccountsCommand(opts *globalOptions) *cobra.Command {
 			ctx := cmd.Context()
 			c, err := e.client(ctx)
 			if err != nil {
-				return classify(err)
+				return markAuthError(err)
 			}
 			uid, err := c.AccountUID(ctx)
 			if err != nil {
-				return classify(err)
+				return markAuthError(err)
 			}
 			roles, err := c.Roles(ctx, uid)
 			if err != nil {
-				return classify(err)
+				return markAuthError(err)
 			}
 
 			if asJSON {

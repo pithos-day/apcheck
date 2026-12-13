@@ -45,8 +45,8 @@ func (e *env) client(ctx context.Context) (*hoyolab.Client, error) {
 	return newHoyolabClient(cookie), nil
 }
 
-// classify は未ログインと HoYoLAB の認証エラーを exitAuth に変える。
-func classify(err error) error {
+// markAuthError は未ログインと HoYoLAB の認証エラーに exitAuth を付ける。それ以外の err はそのまま返す。
+func markAuthError(err error) error {
 	if err == nil {
 		return nil
 	}

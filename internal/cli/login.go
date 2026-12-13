@@ -47,7 +47,7 @@ func newLoginCommand(opts *globalOptions) *cobra.Command {
 			ctx := cmd.Context()
 			uid, err := newHoyolabClient(cookie).AccountUID(ctx)
 			if err != nil {
-				return classify(err)
+				return markAuthError(err)
 			}
 
 			used, err := saveCookie(ctx, e, cmd.ErrOrStderr(), storeName, cookie)
