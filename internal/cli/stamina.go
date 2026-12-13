@@ -12,9 +12,17 @@ import (
 	"github.com/pithos-day/apcheck/internal/tracker"
 )
 
+// fetchPolicy は update がキャッシュの新しさを見て取得を省くか、必ず取得するか。
+type fetchPolicy bool
+
+const (
+	useCache   fetchPolicy = false
+	forceFetch fetchPolicy = true
+)
+
 // update は設定に従ってスタミナを取得・計算する。
 // extra で tracker.Options を追加で変更できる（通知の組み込みなど）。
-func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, force bool, extra ...func(*tracker.Options)) (tracker.Snapshot, error) {
+func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, policy fetchPolicy, extra ...func(*tracker.Options)) (tracker.Snapshot, error) {
 	specs, err := e.cfg.Enabled(o.games)
 	if err != nil {
 		return tracker.Snapshot{}, &codedError{code: exitUsage, err: err}
@@ -23,7 +31,7 @@ func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, fo
 		Paths:  e.paths,
 		Config: e.cfg,
 		Games:  specs,
-		Force:  force,
+		Force:  bool(policy),
 		// キャッシュや status --json に秒未満の端数を残さない。
 		Now:       time.Now().Truncate(time.Second),
 		NewClient: e.client,
@@ -73,7 +81,7 @@ notify.enabled = true なら、満タンが近いときにデスクトップ通�
 			if e.cfg.Notify.Enabled {
 				extra = append(extra, withNotify(e, cmd.ErrOrStderr()))
 			}
-			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), false, extra...)
+			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), useCache, extra...)
 			if err != nil {
 				return render.WriteWaybar(w, render.WaybarError("config error", err.Error()))
 			}
@@ -94,7 +102,7 @@ func newStatusCommand(opts *globalOptions) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), refresh)
+			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), fetchPolicy(refresh))
 			if err != nil {
 				return err
 			}
@@ -129,7 +137,7 @@ Waybar の設定の "signal" と同じ N を渡す。`,
 			if err != nil {
 				return err
 			}
-			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), true)
+			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), forceFetch)
 			if err != nil {
 				return err
 			}

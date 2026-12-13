@@ -49,7 +49,7 @@ Waybar を使わずに cron などから定期的に呼ぶときに使う。noti
 			if err != nil {
 				return err
 			}
-			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), false, withNotify(e, cmd.ErrOrStderr()))
+			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), useCache, withNotify(e, cmd.ErrOrStderr()))
 			if err != nil {
 				return err
 			}
