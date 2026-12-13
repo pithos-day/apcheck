@@ -38,11 +38,11 @@ func Waybar(s tracker.Snapshot, t WaybarTemplates, nearFullRatio float64) Waybar
 		out.Percentage = max(out.Percentage, g.Percent)
 	}
 
-	text, err := execute("text", t.Text, v)
+	text, err := executeTemplate("text", t.Text, v)
 	if err != nil {
 		return WaybarError("template error", err.Error())
 	}
-	tooltip, err := execute("tooltip", t.Tooltip, v)
+	tooltip, err := executeTemplate("tooltip", t.Tooltip, v)
 	if err != nil {
 		return WaybarError("template error", err.Error())
 	}
@@ -89,7 +89,7 @@ func waybarClasses(s tracker.Snapshot, v View) []string {
 	return classes
 }
 
-func execute(name, text string, v View) (string, error) {
+func executeTemplate(name, text string, v View) (string, error) {
 	tmpl, err := template.New(name).Option("missingkey=error").Parse(text)
 	if err != nil {
 		return "", err
