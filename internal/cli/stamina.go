@@ -131,7 +131,7 @@ Waybar の設定の "signal" と同じ N を渡す。`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if signal < 0 || signal > maxWaybarSignal {
-				return &codedError{code: exitUsage, err: fmt.Errorf("--signal must be between 1 and %d", maxWaybarSignal)}
+				return &codedError{code: exitUsage, err: fmt.Errorf("--signal must be between 0 (off) and %d", maxWaybarSignal)}
 			}
 			e, err := opts.load()
 			if err != nil {
