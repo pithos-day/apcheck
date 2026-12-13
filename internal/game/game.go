@@ -28,6 +28,10 @@ func (s Spec) Fetch(ctx context.Context, c *hoyolab.Client, r hoyolab.Role, now 
 	if err != nil {
 		return Stamina{}, fmt.Errorf("%s: %w", s.Key, err)
 	}
+	// data が null やフィールド名の変更で空だと 0/0 になり、満タンと誤判定して通知してしまう。
+	if st.Max <= 0 {
+		return Stamina{}, fmt.Errorf("%s: response has no max stamina (API format may have changed)", s.Key)
+	}
 	st.FetchedAt = now
 	return st, nil
 }

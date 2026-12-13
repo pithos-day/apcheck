@@ -70,3 +70,17 @@ func TestLookup(t *testing.T) {
 		t.Errorf("ByGameID(1) found, want not found (Honkai Impact 3rd is unsupported)")
 	}
 }
+
+func TestFetchRejectsEmptyData(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, `{"retcode":0,"message":"OK","data":null}`)
+	}))
+	defer srv.Close()
+	c := hoyolab.NewClient("")
+	c.BBSBase, c.ZZZBase = srv.URL, srv.URL
+	for _, spec := range All() {
+		if _, err := spec.Fetch(context.Background(), c, hoyolab.Role{}, time.Now()); err == nil {
+			t.Errorf("%s: err = nil for empty data", spec.Key)
+		}
+	}
+}
