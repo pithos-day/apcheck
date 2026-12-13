@@ -50,7 +50,7 @@ func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
 	pf := root.PersistentFlags()
 	pf.StringVarP(&opts.configPath, "config", "c", "", "設定ファイルのパス（既定: $XDG_CONFIG_HOME/apcheck/config.toml）")
 	pf.StringSliceVarP(&opts.games, "game", "g", nil, "対象のゲームを上書きする（gi,hsr,zzz）")
-	pf.BoolVarP(&opts.verbose, "verbose", "v", false, "HTTP リクエストとキャッシュの判定を stderr に出す")
+	pf.BoolVarP(&opts.verbose, "verbose", "v", false, "取得するかの判断と取得のエラーを stderr に出す")
 
 	root.AddCommand(
 		newWaybarCommand(opts),

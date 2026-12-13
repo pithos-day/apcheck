@@ -26,7 +26,8 @@ func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, fo
 		Config: e.cfg,
 		Games:  specs,
 		Force:  force,
-		Now:    time.Now(),
+		// キャッシュや status --json に秒未満の端数を残さない。
+		Now: time.Now().Truncate(time.Second),
 		NewClient: func(ctx context.Context) (*hoyolab.Client, error) {
 			c, err := e.client(ctx)
 			if errors.Is(err, errNotLoggedIn) {
