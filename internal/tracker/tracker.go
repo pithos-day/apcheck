@@ -169,11 +169,12 @@ func fetchAndRecord(ctx context.Context, o Options, c *cache.Cache, logf func(st
 	err := fetchInto(ctx, o, c, logf)
 	c.LastError, c.AuthError = "", false
 	if err != nil {
+		expired := hoyolab.IsAuthError(err)
 		c.LastError = err.Error()
-		if hoyolab.IsAuthError(err) {
+		if expired {
 			c.LastError += " (" + ExpiredCookieHint + ")"
 		}
-		c.AuthError = errors.Is(err, ErrNotLoggedIn) || hoyolab.IsAuthError(err)
+		c.AuthError = expired || errors.Is(err, ErrNotLoggedIn)
 		logf("fetch: %v", err)
 	}
 }
