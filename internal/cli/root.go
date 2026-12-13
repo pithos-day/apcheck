@@ -53,6 +53,9 @@ func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
 	pf.BoolVarP(&opts.verbose, "verbose", "v", false, "HTTP リクエストとキャッシュの判定を stderr に出す")
 
 	root.AddCommand(
+		newWaybarCommand(opts),
+		newStatusCommand(opts),
+		newRefreshCommand(opts),
 		newLoginCommand(opts),
 		newLogoutCommand(opts),
 		newAccountsCommand(opts),

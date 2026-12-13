@@ -6,13 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
+	"github.com/pithos-day/apcheck/internal/cache"
 	"github.com/pithos-day/apcheck/internal/credential"
 )
 
@@ -55,7 +55,7 @@ func newLoginCommand(opts *globalOptions) *cobra.Command {
 				return err
 			}
 			// 前のアカウントのロールや値が残らないようにする。
-			if err := os.Remove(e.paths.Cache); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			if err := cache.Remove(e.paths.Cache); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "logged in as HoYoLAB uid %s (saved to %s)\n", uid, used)
@@ -120,9 +120,7 @@ func newLogoutCommand(opts *globalOptions) *cobra.Command {
 				e.fileStore().Delete(ctx),
 				credential.KeyringStore{}.Delete(ctx),
 			}
-			if err := os.Remove(e.paths.Cache); err != nil && !errors.Is(err, fs.ErrNotExist) {
-				errs = append(errs, err)
-			}
+			errs = append(errs, cache.Remove(e.paths.Cache))
 			return errors.Join(errs...)
 		},
 	}
