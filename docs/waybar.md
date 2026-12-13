@@ -27,6 +27,7 @@ Waybar の custom モジュールで apcheck を使う設定。
 |---|---|
 | `full` | いずれかのゲームが満タン |
 | `near-full` | いずれかのゲームが `near_full_ratio` 以上（`full` のときは付かない） |
+| `<key>-full` / `<key>-near-full` | ゲームごとの状態（`hsr-full` など）。key は `gi` / `hsr` / `zzz` |
 | `stale` | 取得に失敗し、前回の値を表示している |
 | `auth-error` | Cookie が無い、または期限切れ |
 | `error` | 表示できる値が無い、または設定の誤り |
@@ -42,6 +43,7 @@ Waybar の custom モジュールで apcheck を使う設定。
 #custom-stamina.near-full { color: #f9e2af; }
 #custom-stamina.full      { color: #f38ba8; }
 #custom-stamina.stale     { opacity: 0.6; }
+#custom-stamina.hsr-full  { border-bottom: 2px solid #cba6f7; }
 ```
 
 ## 表示をすぐに更新する

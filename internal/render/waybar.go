@@ -94,6 +94,15 @@ func waybarClasses(s tracker.Snapshot, v View) []string {
 	case near:
 		classes = append(classes, "near-full")
 	}
+	// ゲームごとの状態。CSS で「スターレイルだけ満タン」のように区別できるようにする。
+	for _, g := range v.Games {
+		switch {
+		case g.Full:
+			classes = append(classes, g.Key+"-full")
+		case g.NearFull:
+			classes = append(classes, g.Key+"-near-full")
+		}
+	}
 	switch {
 	case s.AuthError:
 		classes = append(classes, "auth-error")

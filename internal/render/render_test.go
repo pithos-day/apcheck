@@ -51,8 +51,8 @@ func TestWaybar(t *testing.T) {
 			t.Errorf("Tooltip does not contain %q:\n%s", want, out.Tooltip)
 		}
 	}
-	if strings.Join(out.Class, ",") != "near-full" {
-		t.Errorf("Class = %v, want [near-full]", out.Class)
+	if got := strings.Join(out.Class, ","); got != "near-full,hsr-near-full" {
+		t.Errorf("Class = %q, want %q", got, "near-full,hsr-near-full")
 	}
 	if out.Percentage != 95 {
 		t.Errorf("Percentage = %d, want 95", out.Percentage)
@@ -99,7 +99,7 @@ func TestWaybarClasses(t *testing.T) {
 		wantText  string
 		inTooltip string
 	}{
-		{"full and stale", stale, "full,stale", "H 300", "HTTP 502 &lt;Bad Gateway&gt;"},
+		{"full and stale", stale, "full,hsr-full,stale", "H 300", "HTTP 502 &lt;Bad Gateway&gt;"},
 		{"no data", noData, "auth-error", "AP --", "not logged in"},
 	}
 	for _, tt := range tests {
@@ -115,6 +115,13 @@ func TestWaybarClasses(t *testing.T) {
 				t.Errorf("Tooltip = %q, want it to contain %q", out.Tooltip, tt.inTooltip)
 			}
 		})
+	}
+}
+
+func TestWaybarPerGameClasses(t *testing.T) {
+	s := snapshot(entry("gi", "G", 100, 200, 48000), entry("hsr", "H", 300, 300, 0), entry("zzz", "Z", 230, 240, 3600))
+	if got := strings.Join(Waybar(s, defaultTemplates(), 0.9).Class, ","); got != "full,hsr-full,zzz-near-full" {
+		t.Errorf("Class = %q", got)
 	}
 }
 
