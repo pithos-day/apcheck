@@ -50,7 +50,7 @@ func newLoginCommand(opts *globalOptions) *cobra.Command {
 				return classify(err)
 			}
 
-			used, err := saveCookie(ctx, e, storeName, cookie)
+			used, err := saveCookie(ctx, e, cmd.ErrOrStderr(), storeName, cookie)
 			if err != nil {
 				return err
 			}
@@ -88,14 +88,14 @@ func readCookie(cmd *cobra.Command, fromStdin bool) (string, error) {
 
 // saveCookie は指定の保存先に Cookie を書き、もう一方の保存先からは消す。
 // 古い Cookie がファイルに残ると、keyring より先に読まれてしまうため。
-func saveCookie(ctx context.Context, e *env, storeName, cookie string) (string, error) {
+func saveCookie(ctx context.Context, e *env, stderr io.Writer, storeName, cookie string) (string, error) {
 	file := e.fileStore()
 	if storeName == "keyring" {
 		err := credential.KeyringStore{}.Save(ctx, cookie)
 		if err == nil {
 			return "keyring", file.Delete(ctx)
 		}
-		fmt.Fprintf(os.Stderr, "apcheck: keyring is unavailable (%v); falling back to %s\n", err, file.Path)
+		fmt.Fprintf(stderr, "apcheck: keyring is unavailable (%v); falling back to %s\n", err, file.Path)
 	}
 	if err := file.Save(ctx, cookie); err != nil {
 		return "", err
