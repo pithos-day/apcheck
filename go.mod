@@ -3,6 +3,7 @@ module github.com/pithos-day/apcheck
 go 1.27.4
 
 require (
+	github.com/gofrs/flock v0.13.2
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/spf13/cobra v1.10.2
 	github.com/zalando/go-keyring v0.2.8
