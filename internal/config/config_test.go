@@ -110,3 +110,14 @@ func TestEnabledOverride(t *testing.T) {
 		t.Error("err = nil for unknown game")
 	}
 }
+
+func TestLoadReplacesNotifyBefore(t *testing.T) {
+	c, err := Load(writeConfig(t, "[notify]\nbefore = [\"10m\"]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := c.Notify.BeforeDurations()
+	if len(got) != 1 || got[0] != 10*time.Minute {
+		t.Errorf("before = %v, want [10m] (not merged with defaults)", got)
+	}
+}
