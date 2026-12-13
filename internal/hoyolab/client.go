@@ -76,7 +76,7 @@ func IsAuthError(err error) bool {
 // authRetcodes は Cookie が無効なときに返る retcode。
 var authRetcodes = map[int]struct{}{
 	-100:  {}, // 未ログイン。Cookie が空でも不正な値でもこれが返る
-	10001: {}, // 認証エラー（Cookie の期限切れ、DS の不一致など）
+	10001: {}, // 認証エラーとして知られている値。実際の応答では未確認
 }
 
 // Get は url を GET し、data を v にデコードする。
