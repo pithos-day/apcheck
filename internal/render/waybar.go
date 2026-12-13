@@ -17,6 +17,8 @@ type WaybarOutput struct {
 	Tooltip    string   `json:"tooltip"`
 	Class      []string `json:"class"`
 	Percentage int      `json:"percentage"`
+	// Alt は Waybar の format-icons で {icon} を選ぶキー。full / near-full / normal / error のどれか。
+	Alt string `json:"alt"`
 }
 
 // WaybarTemplates は設定ファイルの waybar.text と waybar.tooltip。
@@ -33,7 +35,7 @@ func Waybar(s tracker.Snapshot, t WaybarTemplates, nearFullRatio float64) Waybar
 		v.Games[i].Name = html.EscapeString(v.Games[i].Name)
 	}
 
-	out := WaybarOutput{Class: waybarClasses(s, v)}
+	out := WaybarOutput{Class: waybarClasses(s, v), Alt: waybarAlt(s, v)}
 	for _, g := range v.Games {
 		out.Percentage = max(out.Percentage, g.Percent)
 	}
@@ -59,7 +61,24 @@ func Waybar(s tracker.Snapshot, t WaybarTemplates, nearFullRatio float64) Waybar
 
 // WaybarError は設定の読み込みに失敗したときなど、Snapshot を作れないときの表示。
 func WaybarError(text, detail string) WaybarOutput {
-	return WaybarOutput{Text: "AP " + text, Tooltip: html.EscapeString(detail), Class: []string{"error"}}
+	return WaybarOutput{Text: "AP " + text, Tooltip: html.EscapeString(detail), Class: []string{"error"}, Alt: "error"}
+}
+
+// waybarAlt は全ゲームをまとめた状態を 1 つ返す。取得の失敗はキャッシュで表示できる限り alt には出さず、class の stale で表す。
+func waybarAlt(s tracker.Snapshot, v View) string {
+	if !s.Usable() {
+		return "error"
+	}
+	alt := "normal"
+	for _, g := range v.Games {
+		switch {
+		case g.Full:
+			return "full"
+		case g.NearFull:
+			alt = "near-full"
+		}
+	}
+	return alt
 }
 
 func waybarClasses(s tracker.Snapshot, v View) []string {

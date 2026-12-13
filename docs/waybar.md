@@ -31,6 +31,13 @@ Waybar の custom モジュールで apcheck を使う設定。
 | `auth-error` | Cookie が無い、または期限切れ |
 | `error` | 表示できる値が無い、または設定の誤り |
 
+`alt` には全ゲームをまとめた状態が 1 つ入る。`full`（いずれかが満タン）、`near-full`、`normal`、`error`（表示できる値が無い）のどれか。Waybar の `format-icons` で、状態ごとにアイコンを変えられる。
+
+```jsonc
+"format": "{icon} {}",
+"format-icons": { "full": "", "near-full": "", "normal": "", "error": "" }
+```
+
 ```css
 #custom-stamina.near-full { color: #f9e2af; }
 #custom-stamina.full      { color: #f38ba8; }

@@ -57,6 +57,32 @@ func TestWaybar(t *testing.T) {
 	if out.Percentage != 95 {
 		t.Errorf("Percentage = %d, want 95", out.Percentage)
 	}
+	if out.Alt != "near-full" {
+		t.Errorf("Alt = %q, want near-full", out.Alt)
+	}
+}
+
+func TestWaybarAlt(t *testing.T) {
+	tests := []struct {
+		name string
+		s    tracker.Snapshot
+		want string
+	}{
+		{"normal", snapshot(entry("hsr", "H", 100, 300, 72000)), "normal"},
+		{"near-full", snapshot(entry("hsr", "H", 100, 300, 72000), entry("zzz", "Z", 230, 240, 3600)), "near-full"},
+		{"full wins", snapshot(entry("zzz", "Z", 230, 240, 3600), entry("hsr", "H", 300, 300, 0)), "full"},
+		{"no data", tracker.Snapshot{Entries: []tracker.Entry{{Spec: game.All()[0]}}, Now: now}, "error"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Waybar(tt.s, defaultTemplates(), 0.9).Alt; got != tt.want {
+				t.Errorf("Alt = %q, want %q", got, tt.want)
+			}
+		})
+	}
+	if got := WaybarError("x", "y").Alt; got != "error" {
+		t.Errorf("WaybarError Alt = %q, want error", got)
+	}
 }
 
 func TestWaybarClasses(t *testing.T) {
