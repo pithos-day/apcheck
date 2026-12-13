@@ -15,7 +15,8 @@ import (
 )
 
 // update は設定に従ってスタミナを取得・計算する。
-func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, force bool) (tracker.Snapshot, error) {
+// extra で tracker.Options を追加で変更できる（通知の組み込みなど）。
+func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, force bool, extra ...func(*tracker.Options)) (tracker.Snapshot, error) {
 	specs, err := e.cfg.Enabled(o.games)
 	if err != nil {
 		return tracker.Snapshot{}, &codedError{code: exitUsage, err: err}
@@ -36,6 +37,9 @@ func (o *globalOptions) update(ctx context.Context, e *env, stderr io.Writer, fo
 	}
 	if o.verbose {
 		opts.Logf = func(format string, args ...any) { fmt.Fprintf(stderr, "apcheck: "+format+"\n", args...) }
+	}
+	for _, f := range extra {
+		f(&opts)
 	}
 	return tracker.Update(ctx, opts), nil
 }
@@ -63,7 +67,8 @@ func newWaybarCommand(opts *globalOptions) *cobra.Command {
 		Long: `Waybar の custom モジュール用の JSON を 1 行出力する。
 
 Waybar に表示を消されないよう、エラーでも終了コード 0 で JSON を出す。
-キャッシュが refresh_interval より新しければ HoYoLAB には問い合わせない。`,
+キャッシュが refresh_interval より新しければ HoYoLAB には問い合わせない。
+notify.enabled = true なら、満タンが近いときにデスクトップ通知も送る。`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			w := cmd.OutOrStdout()
@@ -71,7 +76,11 @@ Waybar に表示を消されないよう、エラーでも終了コード 0 で 
 			if err != nil {
 				return render.WriteWaybar(w, render.WaybarError("config error", err.Error()))
 			}
-			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), false)
+			var extra []func(*tracker.Options)
+			if e.cfg.Notify.Enabled {
+				extra = append(extra, withNotify(e, cmd.ErrOrStderr()))
+			}
+			s, err := opts.update(cmd.Context(), e, cmd.ErrOrStderr(), false, extra...)
 			if err != nil {
 				return render.WriteWaybar(w, render.WaybarError("config error", err.Error()))
 			}

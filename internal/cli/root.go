@@ -56,6 +56,7 @@ func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
 		newWaybarCommand(opts),
 		newStatusCommand(opts),
 		newRefreshCommand(opts),
+		newNotifyCommand(opts),
 		newLoginCommand(opts),
 		newLogoutCommand(opts),
 		newAccountsCommand(opts),

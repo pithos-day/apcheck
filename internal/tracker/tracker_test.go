@@ -181,3 +181,21 @@ func TestUpdateWithoutLockReadsCache(t *testing.T) {
 		t.Errorf("update while locked: %+v", s)
 	}
 }
+
+func TestUpdateConfirmsBeforeNotification(t *testing.T) {
+	h := newHarness(t, "hsr")
+	h.update(0)
+	asked := 0
+	h.opts.NeedsFresh = func(*cache.Cache, Snapshot) bool { asked++; return true }
+
+	// confirmAge より新しいデータなら取り直さない。
+	if s := h.update(time.Minute); s.Fetched {
+		t.Error("confirmed with fresh data")
+	}
+	if s := h.update(10 * time.Minute); !s.Fetched {
+		t.Error("did not confirm before notification")
+	}
+	if asked != 1 {
+		t.Errorf("NeedsFresh was called %d times, want 1", asked)
+	}
+}

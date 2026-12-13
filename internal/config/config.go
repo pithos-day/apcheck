@@ -141,6 +141,15 @@ func (c Config) validate() error {
 	return nil
 }
 
+// BeforeDurations は notify.before を time.Duration に直す。
+func (n Notify) BeforeDurations() []time.Duration {
+	ds := make([]time.Duration, len(n.Before))
+	for i, b := range n.Before {
+		ds[i] = b.Std()
+	}
+	return ds
+}
+
 // Enabled は有効なゲームを決まった順で返す。only が空でなければ、その中から選ぶ（--game）。
 func (c Config) Enabled(only []string) ([]game.Spec, error) {
 	if len(only) > 0 {

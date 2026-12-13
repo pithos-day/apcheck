@@ -18,6 +18,9 @@ const (
 	rolesTTL = 24 * time.Hour
 	// retryAfterError は取得に失敗したあと、次に試すまでの間隔。認証エラーなら refresh_interval まで待つ。
 	retryAfterError = 5 * time.Minute
+	// confirmAge より古いデータで通知しそうなときは、通知の前に取り直して確かめる。
+	// ゲームでスタミナを使った分はキャッシュに反映されていないため。
+	confirmAge = 5 * time.Minute
 	// lockTimeout を過ぎてもロックが取れなければ、取得せずにキャッシュを読むだけにする。
 	lockTimeout = 15 * time.Second
 )
@@ -35,6 +38,9 @@ type Options struct {
 
 	// NewClient は HoYoLAB のクライアントを作る。取得が必要になったときだけ呼ぶ。
 	NewClient func(ctx context.Context) (*hoyolab.Client, error)
+	// NeedsFresh は取得しなかったときに呼び、true なら（confirmAge より古いデータに限り）取り直す。
+	// 通知の前に最新の値で確かめるために使う。
+	NeedsFresh func(c *cache.Cache, s Snapshot) bool
 	// AfterUpdate はロックを持ったまま、保存前のキャッシュと計算結果を渡して呼ぶ（通知の重複を防ぐため）。
 	AfterUpdate func(ctx context.Context, c *cache.Cache, s Snapshot)
 	// Logf は判定の経過を出す。nil なら出さない。
@@ -100,6 +106,11 @@ func Update(ctx context.Context, o Options) Snapshot {
 	}
 
 	s := snapshot(o, &c, fetched)
+	if !fetched && o.NeedsFresh != nil && o.Now.Sub(s.FetchedAt) >= confirmAge && !inBackoff(o, &c) && o.NeedsFresh(&c, s) {
+		logf("fetch: confirming before notification")
+		fetch(ctx, o, &c, logf)
+		s = snapshot(o, &c, true)
+	}
 	if o.AfterUpdate != nil {
 		o.AfterUpdate(ctx, &c, s)
 	}
@@ -114,14 +125,8 @@ func shouldFetch(o Options, c *cache.Cache) (string, bool) {
 	if o.Force {
 		return "forced", true
 	}
-	if c.LastError != "" {
-		wait := retryAfterError
-		if c.AuthError {
-			wait = o.Config.RefreshInterval.Std()
-		}
-		if since := o.Now.Sub(c.LastAttempt); since < wait {
-			return fmt.Sprintf("last attempt failed %s ago; retry after %s", since.Round(time.Second), wait), false
-		}
+	if inBackoff(o, c) {
+		return fmt.Sprintf("last attempt failed at %s; waiting before retry", c.LastAttempt.Format(time.TimeOnly)), false
 	}
 	for _, s := range o.Games {
 		st, ok := c.Games[s.Key]
@@ -133,6 +138,18 @@ func shouldFetch(o Options, c *cache.Cache) (string, bool) {
 		}
 	}
 	return "cache is fresh", false
+}
+
+// inBackoff は直前の取得に失敗してから、まだ取り直すべきでないかを返す。
+func inBackoff(o Options, c *cache.Cache) bool {
+	if c.LastError == "" {
+		return false
+	}
+	wait := retryAfterError
+	if c.AuthError {
+		wait = o.Config.RefreshInterval.Std()
+	}
+	return o.Now.Sub(c.LastAttempt) < wait
 }
 
 // fetch は API から取得してキャッシュを更新する。失敗はキャッシュの LastError に記録する。
