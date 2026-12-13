@@ -106,7 +106,7 @@ func Update(ctx context.Context, o Options) Snapshot {
 	}
 
 	s := snapshot(o, &c, fetched)
-	if !fetched && o.NeedsFresh != nil && o.Now.Sub(s.FetchedAt) >= confirmAge && !inBackoff(o, &c) && o.NeedsFresh(&c, s) {
+	if !fetched && shouldConfirm(o, &c, s) {
 		logf("fetch: confirming before notification")
 		fetch(ctx, o, &c, logf)
 		s = snapshot(o, &c, true)
@@ -138,6 +138,14 @@ func shouldFetch(o Options, c *cache.Cache) (string, bool) {
 		}
 	}
 	return "cache is fresh", false
+}
+
+// shouldConfirm は、通知しそうなときに confirmAge より古いデータを取り直して確かめるかを返す。
+func shouldConfirm(o Options, c *cache.Cache, s Snapshot) bool {
+	if o.NeedsFresh == nil || o.Now.Sub(s.FetchedAt) < confirmAge || inBackoff(o, c) {
+		return false
+	}
+	return o.NeedsFresh(c, s)
 }
 
 // inBackoff は直前の取得に失敗してから、まだ取り直すべきでないかを返す。
