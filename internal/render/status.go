@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -33,15 +34,12 @@ func Table(w io.Writer, s tracker.Snapshot, nearFullRatio float64) error {
 	return nil
 }
 
+// shortDuration は分単位に丸めた d を "1h4m" の形にする。
 func shortDuration(d time.Duration) string {
-	s := d.String() // "1h4m0s"
-	if len(s) > 2 && s[len(s)-2:] == "0s" {
-		s = s[:len(s)-2]
-	}
-	if s == "" {
+	if d < time.Minute {
 		return "0m"
 	}
-	return s
+	return strings.TrimSuffix(d.String(), "0s") // "1h4m0s" -> "1h4m"
 }
 
 // statusJSON は status --json の出力。スクリプトから使うので、表示用ではなく数値と RFC 3339 の時刻で持つ。

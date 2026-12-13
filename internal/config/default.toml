@@ -22,16 +22,18 @@ before = ["30m", "0s"]
 # 予測した時刻からこれ以上たっていたら通知しない（スリープからの復帰時にまとめて届くのを防ぐ）。
 grace = "1h"
 
+# アイコンは Nerd Font の私用領域の文字なので、エディタやコピーで消えないよう \u / \U のエスケープで書く。
+
 [games.gi]
 enabled = true
-icon = ""
+icon = "\uF186"
 # 同じゲームに複数のロールがある場合だけ、使うロールの UID を書く（apcheck accounts で確認できる）。
 # uid = ""
 
 [games.hsr]
 enabled = true
-icon = "󰔛"
+icon = "\U000F051B"
 
 [games.zzz]
 enabled = true
-icon = "󰂄"
+icon = "\U000F0084"

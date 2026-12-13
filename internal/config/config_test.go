@@ -44,6 +44,12 @@ func TestLoadMissingFileUsesDefaults(t *testing.T) {
 	if c.Waybar.Text == "" || c.Waybar.Tooltip == "" {
 		t.Error("waybar templates are empty")
 	}
+	// アイコンは Nerd Font の私用領域の文字なので、エディタで消えないようエスケープで書いている。
+	for key, want := range map[string]string{"gi": "\uF186", "hsr": "\U000F051B", "zzz": "\U000F0084"} {
+		if got := c.Games[key].Icon; got != want {
+			t.Errorf("games.%s.icon = %q, want %q", key, got, want)
+		}
+	}
 }
 
 func TestLoadMergesGames(t *testing.T) {

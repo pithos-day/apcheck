@@ -116,6 +116,15 @@ func TestWriteWaybarIsOneLine(t *testing.T) {
 	}
 }
 
+func TestShortDuration(t *testing.T) {
+	tests := map[time.Duration]string{0: "0m", 30 * time.Second: "0m", 4 * time.Minute: "4m", 64 * time.Minute: "1h4m", 2 * time.Hour: "2h0m"}
+	for in, want := range tests {
+		if got := shortDuration(in); got != want {
+			t.Errorf("shortDuration(%s) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestTable(t *testing.T) {
 	s := snapshot(entry("hsr", "H", 287, 300, 4680), entry("zzz", "Z", 240, 240, 0))
 	s.Entries = append(s.Entries, tracker.Entry{Spec: game.All()[0]})
