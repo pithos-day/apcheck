@@ -8,14 +8,22 @@ type Stamina struct {
 	Max       int       `json:"max"`
 	Recover   int64     `json:"recover_seconds"` // 取得時点から満タンまでの残り秒数
 	FetchedAt time.Time `json:"fetched_at"`
+
+	// fullAt は At で補間したときに、取得時のデータから求めた満タンの時刻を持つ。
+	// 補間後の Recover は t 時点の残りなので、FetchedAt に足しても満タンの時刻にならないため。
+	fullAt time.Time
 }
 
-// FullAt は満タンになる時刻を返す。
+// FullAt は満タンになる（なった）時刻を返す。取得時点で満タンなら取得時刻を返す。
 func (s Stamina) FullAt() time.Time {
+	if !s.fullAt.IsZero() {
+		return s.fullAt
+	}
 	return s.FetchedAt.Add(time.Duration(s.Recover) * time.Second)
 }
 
 // At は取得時点からの経過を反映した、時刻 t でのスタミナを返す。
+// 返り値の Recover は t 時点での満タンまでの残り秒数になる。FetchedAt と FullAt は変わらない。
 //
 // 回復した回数は経過時間を回復間隔で割るのではなく、満タンまでの残り回数
 // ceil(残り秒 / 回復間隔) が取得時からいくつ減ったかで数える。
@@ -32,5 +40,5 @@ func (s Stamina) At(t time.Time, interval time.Duration) Stamina {
 		gained := int(stepsLeft(s.Recover) - stepsLeft(remaining))
 		projected = min(s.Current+gained, s.Max)
 	}
-	return Stamina{Current: projected, Max: s.Max, Recover: remaining, FetchedAt: s.FetchedAt}
+	return Stamina{Current: projected, Max: s.Max, Recover: remaining, FetchedAt: s.FetchedAt, fullAt: s.FullAt()}
 }

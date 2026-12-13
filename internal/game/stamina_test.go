@@ -79,6 +79,9 @@ func TestStaminaAt(t *testing.T) {
 			if got.Recover != tt.wantRecover {
 				t.Errorf("Recover = %d, want %d", got.Recover, tt.wantRecover)
 			}
+			if !got.FullAt().Equal(tt.s.FullAt()) {
+				t.Errorf("FullAt = %s, want %s (unchanged by At)", got.FullAt(), tt.s.FullAt())
+			}
 		})
 	}
 }
