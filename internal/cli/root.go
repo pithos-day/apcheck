@@ -53,6 +53,9 @@ func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
 	pf.BoolVarP(&opts.verbose, "verbose", "v", false, "HTTP リクエストとキャッシュの判定を stderr に出す")
 
 	root.AddCommand(
+		newLoginCommand(opts),
+		newLogoutCommand(opts),
+		newAccountsCommand(opts),
 		newConfigCommand(opts),
 		newVersionCommand(),
 	)
@@ -61,7 +64,10 @@ func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
 
 // Execute は args を解釈してサブコマンドを実行し、終了コードを返す。
 func Execute(args []string, stdout, stderr io.Writer) int {
-	root := newRootCommand(stdout, stderr)
+	return executeCommand(newRootCommand(stdout, stderr), args, stderr)
+}
+
+func executeCommand(root *cobra.Command, args []string, stderr io.Writer) int {
 	root.SetArgs(args)
 	err := root.Execute()
 	if err == nil {
