@@ -59,10 +59,13 @@ func TestFetch(t *testing.T) {
 	}
 }
 
-func TestLookup(t *testing.T) {
+func TestByKeyIgnoresCase(t *testing.T) {
 	if s, ok := ByKey("HSR"); !ok || s.GameID != 6 {
 		t.Errorf("ByKey(HSR) = %+v, %v", s, ok)
 	}
+}
+
+func TestByGameID(t *testing.T) {
 	if s, ok := ByGameID(8); !ok || s.Key != "zzz" {
 		t.Errorf("ByGameID(8) = %+v, %v", s, ok)
 	}
