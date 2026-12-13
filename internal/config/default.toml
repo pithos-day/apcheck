@@ -1,0 +1,36 @@
+# apcheck の設定ファイル。値を消した項目は既定値になる。
+
+# HoYoLAB から取り直す間隔。この間はキャッシュから計算する。1m 未満にはできない。
+refresh_interval = "30m"
+
+# 上限に対する割合がこれ以上になったら、Waybar の class に near-full を付ける。
+near_full_ratio = 0.9
+
+[waybar]
+# Go の text/template で書く。使える値は README を参照。
+text = "{{range .Games}}{{.Icon}} {{.Current}} {{end}}"
+tooltip = """{{range .Games}}{{.Icon}} {{.Current}}/{{.Max}}
+完全回復まで: {{.FullIn}}
+{{end}}
+最終取得: {{.FetchedAt}}{{if .Stale}}（取得に失敗）{{end}}"""
+
+[notify]
+enabled = false
+# 満タンまでの残り時間がこの値になったら通知する。"0s" は満タンになった時。
+before = ["30m", "0s"]
+# 予測した時刻からこれ以上たっていたら通知しない（スリープからの復帰時にまとめて届くのを防ぐ）。
+grace = "1h"
+
+[games.gi]
+enabled = true
+icon = ""
+# 同じゲームに複数のロールがある場合だけ、使うロールの UID を書く（apcheck accounts で確認できる）。
+# uid = ""
+
+[games.hsr]
+enabled = true
+icon = "󰔛"
+
+[games.zzz]
+enabled = true
+icon = "󰂄"

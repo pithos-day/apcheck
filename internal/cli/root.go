@@ -52,7 +52,10 @@ func newRootCommand(stdout, stderr io.Writer) *cobra.Command {
 	pf.StringSliceVarP(&opts.games, "game", "g", nil, "対象のゲームを上書きする（gi,hsr,zzz）")
 	pf.BoolVarP(&opts.verbose, "verbose", "v", false, "HTTP リクエストとキャッシュの判定を stderr に出す")
 
-	root.AddCommand(newVersionCommand())
+	root.AddCommand(
+		newConfigCommand(opts),
+		newVersionCommand(),
+	)
 	return root
 }
 

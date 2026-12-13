@@ -37,3 +37,36 @@ func TestUsageErrors(t *testing.T) {
 		})
 	}
 }
+
+// isolate は XDG のディレクトリを一時ディレクトリに向け、実際の設定やキャッシュに触れないようにする。
+func isolate(t *testing.T) (configHome, cacheHome string) {
+	t.Helper()
+	configHome, cacheHome = t.TempDir(), t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", configHome)
+	t.Setenv("XDG_CACHE_HOME", cacheHome)
+	return configHome, cacheHome
+}
+
+func TestConfigInit(t *testing.T) {
+	configHome, _ := isolate(t)
+	want := configHome + "/apcheck/config.toml"
+
+	code, out, _ := run(t, "config", "init")
+	if code != exitOK || strings.TrimSpace(out) != want {
+		t.Fatalf("code = %d, stdout = %q, want %q", code, out, want)
+	}
+	if code, _, _ := run(t, "config", "init"); code != exitError {
+		t.Errorf("second init: code = %d, want %d", code, exitError)
+	}
+	if code, _, _ := run(t, "config", "init", "--force"); code != exitOK {
+		t.Errorf("init --force: code = %d, want %d", code, exitOK)
+	}
+}
+
+func TestConfigPath(t *testing.T) {
+	isolate(t)
+	code, out, _ := run(t, "config", "path", "--config", "/tmp/x.toml")
+	if code != exitOK || !strings.Contains(out, "config  /tmp/x.toml\n") {
+		t.Errorf("code = %d, stdout = %q", code, out)
+	}
+}
