@@ -118,3 +118,18 @@ func TestLoginKeyringRemovesFile(t *testing.T) {
 		t.Errorf("accounts after logout: code = %d, want %d", code, exitAuth)
 	}
 }
+
+func TestNotLoggedInExitsWithAuth(t *testing.T) {
+	for _, args := range [][]string{{"accounts"}, {"status"}, {"refresh"}, {"notify"}} {
+		t.Run(args[0], func(t *testing.T) {
+			isolate(t)
+			code, _, stderr := run(t, args...)
+			if code != exitAuth {
+				t.Errorf("code = %d, want %d", code, exitAuth)
+			}
+			if !strings.Contains(stderr, "not logged in") {
+				t.Errorf("stderr = %q, want it to mention not logged in", stderr)
+			}
+		})
+	}
+}
