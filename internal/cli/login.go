@@ -116,12 +116,11 @@ func newLogoutCommand(opts *globalOptions) *cobra.Command {
 				return err
 			}
 			ctx := cmd.Context()
-			errs := []error{
+			return errors.Join(
 				e.fileStore().Delete(ctx),
 				credential.KeyringStore{}.Delete(ctx),
-			}
-			errs = append(errs, cache.Remove(e.paths.Cache))
-			return errors.Join(errs...)
+				cache.Remove(e.paths.Cache),
+			)
 		},
 	}
 }
